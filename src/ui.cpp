@@ -2128,9 +2128,9 @@ const int kAutoShadderNative[] = {VK_F4, VK_DELETE, VK_F2, VK_HOME, VK_END, 0, 0
 #ifdef KEROSENE_LINUX
 // PengVIn (KEYBINDS.txt and hud.rs, read 2026-12-30) has F1 (feed message), F3 (performance overlay), F9 and F10 (drop
 // weapon, drop ammo), Home (photo mode) and , . - = (the radio); ViceHook's claims add F2 for it. ViceHook itself has `
-// and Insert, PengVIn's cheat menu F11. So the menu is on F5 (Villain Wear's wardrobe key, if you have it), and Noclip
-// Faster and Slower on Page Up and Page Down.
-const int kAutoPengVIn[] = {VK_F5, VK_F8, VK_F7, VK_F4, VK_F6, 0, 0, 0, 0, 0, VK_END, 0, 0, 0, VK_OEM_6, VK_PRIOR, VK_NEXT, 0};
+// and Insert, PengVIn's cheat menu F11, ViceMenu F4. So the menu is on F5 (Villain Wear's wardrobe key, if you have it),
+// Noclip on Delete, and Noclip Faster and Slower on Page Up and Page Down.
+const int kAutoPengVIn[] = {VK_F5, VK_F8, VK_F7, VK_DELETE, VK_F6, 0, 0, 0, 0, 0, VK_END, 0, 0, 0, VK_OEM_6, VK_PRIOR, VK_NEXT, 0};
 static_assert(std::size(kAutoPengVIn) == size_t(Hotkey::Count));
 #endif
 // Gamen0ut's #72: its F3 under larp is larp's clean recording key now, and larp has no F key left) and Restore Original
