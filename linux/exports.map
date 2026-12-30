@@ -1,0 +1,7 @@
+/* what Kerosene.so shows ViceHook: its load hook alone */
+{
+  global:
+    ViceHookOnLoad;
+  local:
+    *;
+};
