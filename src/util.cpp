@@ -596,7 +596,12 @@ bool util::padState(Pad* out) {
     // Which labels the menu shows: the style of the pad a button was last pressed on. A press that came through
     // XInput / SDL from a PlayStation or Switch pad (a remapper, or the layer's SDL) shows that pad's style too.
     if (hid.buttons && hidFamily >= 0) g_padFamily = hidFamily;
+#ifdef KEROSENE_LINUX
+    // no HID reader here: PengVIn names the pad, and ViceHook says which
+    else if (fromHook) g_padFamily = getPadKind() == VH_PAD_PLAYSTATION ? 1 : 0;
+#else
     else if (fromHook) g_padFamily = pads::connectedFamily();
+#endif
     // Once per route, the first button seen (Kerosene's log says which way pads reach the menu).
     static bool saidHook = false, saidHid = false;
     if (fromHook && !saidHook) {
