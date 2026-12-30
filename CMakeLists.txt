@@ -81,5 +81,22 @@ set_property(TARGET Kerosene APPEND PROPERTY LINK_DEPENDS ${KERO_EXPORTS})
 # no rpath: the loader finds libViceHook.so by its soname, among what the game has loaded already
 set_target_properties(Kerosene PROPERTIES SKIP_BUILD_RPATH ON)
 
+# ---- tests -----------------------------------------------------------------------------------------------------
+if(KEROSENE_TESTS)
+  enable_testing()
+  find_package(Threads REQUIRED)
+
+  # the guard pengvin gives vicehook, for tests that run outside the game
+  add_library(kerotestsupport STATIC tests/support/guard.cpp)
+  target_include_directories(kerotestsupport PUBLIC tests "${VICEHOOK_SDK}/include")
+  target_compile_options(kerotestsupport PRIVATE ${KERO_WARNINGS})
+
+  add_executable(test_seh_try tests/linux/seh/try.test.cpp linux/src/seh/try.cpp)
+  target_include_directories(test_seh_try PRIVATE linux/include)
+  target_link_libraries(test_seh_try PRIVATE kerotestsupport Threads::Threads)
+  target_compile_options(test_seh_try PRIVATE ${KERO_WARNINGS})
+  add_test(NAME seh.try COMMAND test_seh_try)
+endif()
+
 # ---- the package: plugins/ for ViceHook's package folder ---------------------------------------------------------
 install(TARGETS Kerosene LIBRARY DESTINATION plugins)
