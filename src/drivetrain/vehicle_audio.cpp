@@ -461,33 +461,36 @@ bool request(uint32_t id, bool exhaustOnly, tuning::Note note) {
                 allowed = mask;
                 liftMode = true;
                 wanted = GetCurrentThreadId();
-                return requestLift(id, engine, init, note.intensity);
+                result = requestLift(id, engine, init, note.intensity);
+            } else {
+                // Sound parameters apply to the individual event, never to the mixer.
+                if (exhaustOnly) {
+                    param(init, 0xb8f9d92f, .25f);
+                    param(init, 0xefcd993d, note.intensity);
+                    param(init, 0xe326fbea, .01f);
+                    param(init, 0x37b8b90d, 1.f);
+                    param(init, 0xdb13ffbf, 0.f);
+                    param(init, 0xda8f8d9b, 1.f);
+                    param(init, 0x7c46ecec, 0.f);
+                    param(init, 0x742323d9, 1.f);
+                    param(init, 0xbb304615, .1f);
+                }
+                const unsigned active = *reinterpret_cast<volatile unsigned*>(engine + 0x1f4);
+                selected = false;
+                allowed = mask;
+                wanted = exhaustOnly ? GetCurrentThreadId() : 0;
+                *reinterpret_cast<unsigned*>(engine + 0x210) = *reinterpret_cast<unsigned*>(base + 0xabbef40) - 64;
+                reinterpret_cast<void (*)(Addr, uint32_t, void*)>(base + 0x8407b0)(engine, 0x5f6b9093, init);
+                result = (!exhaustOnly || selected.load()) && *reinterpret_cast<volatile unsigned*>(engine + 0x1f4) > active;
             }
-            // Sound parameters apply to the individual event, never to the mixer.
-            if (exhaustOnly) {
-                param(init, 0xb8f9d92f, .25f);
-                param(init, 0xefcd993d, note.intensity);
-                param(init, 0xe326fbea, .01f);
-                param(init, 0x37b8b90d, 1.f);
-                param(init, 0xdb13ffbf, 0.f);
-                param(init, 0xda8f8d9b, 1.f);
-                param(init, 0x7c46ecec, 0.f);
-                param(init, 0x742323d9, 1.f);
-                param(init, 0xbb304615, .1f);
-            }
-            const unsigned active = *reinterpret_cast<volatile unsigned*>(engine + 0x1f4);
-            selected = false;
-            allowed = mask;
-            wanted = exhaustOnly ? GetCurrentThreadId() : 0;
-            *reinterpret_cast<unsigned*>(engine + 0x210) = *reinterpret_cast<unsigned*>(base + 0xabbef40) - 64;
-            reinterpret_cast<void (*)(Addr, uint32_t, void*)>(base + 0x8407b0)(engine, 0x5f6b9093, init);
-            result = (!exhaustOnly || selected.load()) && *reinterpret_cast<volatile unsigned*>(engine + 0x1f4) > active;
-        } __finally {
-            wanted = 0;
-            liftMode = false;
-            allowed = 0;
-            reinterpret_cast<void (*)(void*)>(base + 0x4de1380)(init + 0x37a);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            fault = true;
+            result = false;
         }
+        wanted = 0;
+        liftMode = false;
+        allowed = 0;
+        reinterpret_cast<void (*)(void*)>(base + 0x4de1380)(init + 0x37a);
         return result;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         wanted = 0;

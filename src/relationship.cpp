@@ -76,9 +76,10 @@ bool submitPoints(uintptr_t obj, int points) {
             *blocked = 0;
             callSet(points);
             ok = true;
-        } __finally {
-            *high = h; *low = l; *blocked = b;  // the range goes back at once: the new value stays
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            ok = false;
         }
+        *high = h; *low = l; *blocked = b;  // the range goes back at once: the new value stays
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         ok = false;
     }
@@ -95,9 +96,10 @@ bool submitGrade(uintptr_t obj, int grade) {
             *blocked = 0;
             callGrade(grade);
             ok = true;
-        } __finally {
-            *blocked = b;
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            ok = false;
         }
+        *blocked = b;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         ok = false;
     }

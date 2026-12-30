@@ -976,6 +976,7 @@ int guardedAddAt(int invId, uint32_t item, const uint64_t parent[2], uint32_t sl
         void* const mutex = reinterpret_cast<void*>(g_base + kAddMutex);
         reinterpret_cast<void (*)(void*)>(g_base + kAddLock)(mutex);
         int r = 1;
+        bool faulted = false;
         __try {
             void* const manager = *reinterpret_cast<void* const*>(g_base + kAddManager);
             void* const inventory = manager ? reinterpret_cast<void* (*)(void*, int)>(g_base + kAddFind)(manager, invId) : nullptr;
@@ -999,10 +1000,11 @@ int guardedAddAt(int invId, uint32_t item, const uint64_t parent[2], uint32_t sl
                     r = id == none ? 1 : 0;
                 }
             }
-        } __finally {
-            reinterpret_cast<void (*)(void*)>(g_base + kAddUnlock)(mutex);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            faulted = true;
         }
-        return r;
+        reinterpret_cast<void (*)(void*)>(g_base + kAddUnlock)(mutex);
+        return faulted ? 4 : r;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return 4;
     }
@@ -1049,6 +1051,7 @@ int guardedTakeOut(int invId, const uint64_t guid[2]) {
         void* const mutex = reinterpret_cast<void*>(g_base + kAddMutex);
         reinterpret_cast<void (*)(void*)>(g_base + kAddLock)(mutex);
         int r = -1;
+        bool faulted = false;
         __try {
             void* const manager = *reinterpret_cast<void* const*>(g_base + kAddManager);
             void* const inventory = manager ? reinterpret_cast<void* (*)(void*, int)>(g_base + kAddFind)(manager, invId) : nullptr;
@@ -1061,10 +1064,11 @@ int guardedTakeOut(int invId, const uint64_t guid[2]) {
                 reinterpret_cast<void (*)(void*, uint32_t*, const void*, int64_t, uint32_t)>(g_base + kTakeOut)(inventory, &id, engine, 1, kTakeReason);
                 r = id == none ? 1 : 0;
             }
-        } __finally {
-            reinterpret_cast<void (*)(void*)>(g_base + kAddUnlock)(mutex);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            faulted = true;
         }
-        return r;
+        reinterpret_cast<void (*)(void*)>(g_base + kAddUnlock)(mutex);
+        return faulted ? 4 : r;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return 4;
     }
