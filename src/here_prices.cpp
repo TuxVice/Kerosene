@@ -53,7 +53,7 @@ int cashAmounts(const uint8_t* rec, uint32_t** out, int max) {
 }
 // every record of one table: cash amounts to 0 (saved first); returns how many
 int zeroTable(uint64_t entries, uint32_t count) {
-    int n = 0;
+    volatile int n = 0;  // counted in the __try, read after a fault
     __try {
         for (uint32_t i = 0; i < count; ++i) {
             const uint8_t* e = reinterpret_cast<const uint8_t*>(entries + uint64_t(i) * 0x28);
