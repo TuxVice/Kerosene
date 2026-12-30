@@ -96,6 +96,13 @@ if(KEROSENE_TESTS)
   target_link_libraries(test_seh_try PRIVATE kerotestsupport Threads::Threads)
   target_compile_options(test_seh_try PRIVATE ${KERO_WARNINGS})
   add_test(NAME seh.try COMMAND test_seh_try)
+
+  # checks over the upstream sources
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME seh.clobbers COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/seh/clobbers.test.py
+                                     ${CMAKE_CURRENT_SOURCE_DIR}/src)
+  add_test(NAME headers COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/headers.test.py
+                                ${CMAKE_CURRENT_SOURCE_DIR})
 endif()
 
 # ---- the package: plugins/ for ViceHook's package folder ---------------------------------------------------------
