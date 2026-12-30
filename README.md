@@ -1,5 +1,69 @@
 # Kerosene v0.15.5-alpha
 
+> **This is Kerosene for Linux**, a native Linux build of [Kerosene](https://github.com/ACDevkit/Kerosene)
+> 0.15.5-alpha by ACDevkit, as a plugin of [ViceHook for Linux](https://github.com/TuxVice/ViceHook), which runs
+> under PengVIn. The section below covers the Linux build. The rest of this README is upstream's and describes
+> Kerosene on Windows.
+
+## Kerosene for Linux
+
+Kerosene's own sources are kept as upstream has them, apart from a few portability fixes. A small Windows layer in
+`linux/` gives them what they ask of Windows (files, threads, modules, memory, the window, the keyboard and pads)
+on top of ViceHook for Linux and the C library. The `upstream` branch holds the untouched import.
+
+### Requirements
+
+- x86-64 Linux, with PengVIn and [ViceHook for Linux](https://github.com/TuxVice/ViceHook) installed, from its
+  `main` branch (Kerosene needs `memRegion`, `getWindowSize` and `getGameTls`)
+- To build: CMake 3.21+, GCC 12+ (C++17), Ninja or Make, and Python 3 for the tests
+- The ViceHook for Linux SDK. By default the build looks for it at `../ViceHook/dist/sdk`, where
+  `cmake --install build --prefix dist` in ViceHook puts it. Pass `-DVICEHOOK_SDK=/path/to/sdk` when it is
+  somewhere else
+
+### Building
+
+```sh
+cmake -S . -B build -G Ninja
+cmake --build build
+ctest --test-dir build
+cmake --install build --prefix dist
+```
+
+`dist/plugins/Kerosene.so` is the plugin. Pass `-DKEROSENE_TESTS=OFF` to skip the tests.
+
+### Installing
+
+Copy `Kerosene.so` into ViceHook's `plugins` folder (`.../game/mods/ViceHook/plugins/`), then start the game or
+press **Insert** to reload the plugins. Kerosene keeps its settings in `plugins/Kerosene/`, as on Windows.
+
+**F5** opens the menu. On a pad, press **d-pad down + X** (Square on a PlayStation pad).
+
+### Default keys
+
+The automatic keys stay clear of PengVIn's own (F1, F3, F9, F10, Home and the radio keys), ViceHook's (`` ` `` and
+Insert), PengVIn's cheat menu (F11) and ViceMenu (F4). Change any of them in Settings > Hotkeys.
+
+| Hotkey | Key |
+| --- | --- |
+| Open / Close Menu | F5, or d-pad down + X |
+| Clean Recording Mode | F8 |
+| Ghost Observer | F7 |
+| Noclip | Delete |
+| First Person | F6 |
+| Spooner Mode | End |
+| Add / Remove Favorite | `]` |
+| Noclip Faster / Slower | Page Up / Page Down |
+
+F3, PengVIn's performance overlay, can't be a hotkey. F5 is also Villain Wear's wardrobe key, if you use it.
+
+### What differs from Windows
+
+- Hooks into the game's own code don't run yet, so the features that rest on them do nothing.
+- Kerosene's own HID reader, the registry, other processes and the network aren't there: pads come through ViceHook
+  (Xbox, PlayStation and other pads PengVIn reads), and Kerosene doesn't check for updates.
+- Paths in Kerosene's log lines are written Windows style (`\home\...`).
+
+
 <p align="center">
   <img src="https://github.com/user-attachments/assets/eb4a60bf-39e7-4843-a749-6da4acd803c0" alt="Kerosene.gg" width="55%">
 </p>
