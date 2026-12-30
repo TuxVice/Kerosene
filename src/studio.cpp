@@ -1535,7 +1535,7 @@ void deleteStudioTheme(const std::string& file) {
     const fs::path folder(src);
     // Reject junctions and other reparse points before removing any files.
     for (fs::recursive_directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
-        const DWORD attr = GetFileAttributesW(it->path().c_str());
+        const DWORD attr = GetFileAttributesW(it->path().wstring().c_str());
         if (attr == INVALID_FILE_ATTRIBUTES || (attr & FILE_ATTRIBUTE_REPARSE_POINT))
             return util::notify("Can't delete a linked theme folder");
     }
