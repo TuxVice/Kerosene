@@ -2125,6 +2125,14 @@ const int kAutoMandy[] = {VK_F2, VK_SCROLL, VK_END, VK_F11, VK_F12, 0, 0, 0, 0, 
 // (spooner::ownsKey).
 const int kAutoShadderNative[] = {VK_F4, VK_DELETE, VK_F2, VK_HOME, VK_END, 0, 0, 0, 0, 0, VK_SCROLL, 0, 0, 0, VK_OEM_PLUS, VK_OEM_PERIOD, VK_OEM_COMMA, 0};
 // Teleport to Waypoint, Undo Last Teleport, Auto Drive (0.11.0, akarakalp's #92 and #94), Vehicle Jump (0.11.0,
+#ifdef KEROSENE_LINUX
+// PengVIn (KEYBINDS.txt and hud.rs, read 2026-12-30) has F1 (feed message), F3 (performance overlay), F9 and F10 (drop
+// weapon, drop ammo), Home (photo mode) and , . - = (the radio); ViceHook's claims add F2 for it. ViceHook itself has `
+// and Insert, PengVIn's cheat menu F11. So the menu is on F5 (Villain Wear's wardrobe key, if you have it), and Noclip
+// Faster and Slower on Page Up and Page Down.
+const int kAutoPengVIn[] = {VK_F5, VK_F8, VK_F7, VK_F4, VK_F6, 0, 0, 0, 0, 0, VK_END, 0, 0, 0, VK_OEM_6, VK_PRIOR, VK_NEXT, 0};
+static_assert(std::size(kAutoPengVIn) == size_t(Hotkey::Count));
+#endif
 // Gamen0ut's #72: its F3 under larp is larp's clean recording key now, and larp has no F key left) and Restore Original
 // Character (0.11.0, issue #41) and Take Screenshot (0.15.0, #305) have no automatic key (0 above) on any layer (Spooner Mode, 0.12.0, Kyuhl's #106, has one:
 // entering a camera mode is harmless, and its key is one no emulator uses and no other automatic hotkey has): a stray press would move you, take the
@@ -2157,7 +2165,11 @@ int g_swallowUp = 0;        // the captured key: its release is not a press for 
 WORD g_padNow = 0, g_padPrev = 0, g_padSwallow = 0;
 WORD g_capFirst = 0;        // capturing: the first pad button held (a combo is it and the next one pressed)
 bool g_capLone = false;     // capturing: a single button was pressed and let go (the row says to hold it)
+#ifdef KEROSENE_LINUX
+constexpr WORD kMenuPadAuto = 0x0002 | 0x4000;  // d-pad down + X
+#else
 constexpr WORD kMenuPadAuto = 0x0200 | 0x0004;  // RB + d-pad left
+#endif
 constexpr WORD kPadNav = 0x0001 | 0x0002 | 0x0004 | 0x0008 | 0x1000 | 0x2000;  // what the open menu moves with
 }  // namespace
 
@@ -2383,7 +2395,11 @@ const char* layerName() {
         case Layer::DarlingLucia: return "DarlingLucia";
         case Layer::Suspect: return underSuspectNative() ? "Suspect Native" : "Suspect Classic";
         case Layer::Leila: return "Leila";
+#ifdef KEROSENE_LINUX
+        default: return "PengVIn";
+#else
         default: return "VIctory";
+#endif
     }
 }
 std::string keyName(int vk) {
@@ -2400,6 +2416,12 @@ int keyFromName(const std::string& name) {
     return 0;
 }
 bool reservedKey(int vk, std::string* who) {
+#ifdef KEROSENE_LINUX
+    if (vk == VK_F3) {  // PengVIn's own, not one of RICO's keys you can change
+        if (who) *who = "PengVIn's performance overlay";
+        return true;
+    }
+#endif
     if (underTequila()) {  // 0.15.5: Vodka's keys and four more
         static const struct { int vk; const char* who; } kTequila[] = {
             {VK_F1, "Tequila's menu"}, {VK_F3, "Tequila's DLSS 5 switch"}, {VK_F5, "Tequila's on-foot mode"},
@@ -2595,7 +2617,11 @@ int autoHotkey(Hotkey h) {
         case Layer::DarlingLucia: return kAutoLucia[int(h)];
         case Layer::Suspect: return (underSuspectNative() ? kAutoSuspectNative : kAutoSuspect)[int(h)];
         case Layer::Leila: return kAutoLeila[int(h)];
+#ifdef KEROSENE_LINUX
+        default: return kAutoPengVIn[int(h)];
+#else
         default: return kAutoVictory[int(h)];
+#endif
     }
 }
 // The key in effect: the one you picked, else this emulator's automatic one, else (when a key you picked for

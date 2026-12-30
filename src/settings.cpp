@@ -668,7 +668,11 @@ void save() {
                          "# Tequila F1/F3/F5-F12, SHADDER F5-F11/Insert (Native: F1/F3/F12/Page Up/Page Down too), Coroq F9-F12/Insert, DarlingLucia F1/F3-F8/F10/F12/Insert,\n"
                          "# Suspect Native F1-F4/F7/F9-F12, Suspect Classic F3/F5-F11/End, Leila F1/F4-F9, Mandy F1/F3-F8.\n"
                          "# Pad combos (menu_pad, clean_pad, ...: two buttons held together): two of A B X Y LB RB LT RT LS RS\n"
+#ifdef KEROSENE_LINUX
+                         "# View Menu Up Down Left Right, as RB+Left, or one alone (not A, B, Menu, LT or RT), as X; none (menu_pad: auto, X+Down). Not RB+Right (ViceMenu's).\n"
+#else
                          "# View Menu Up Down Left Right, as RB+Left, or one alone (not A, B, Menu, LT or RT), as X; none (menu_pad: auto, RB+Left). Not RB+Right (ViceMenu's).\n"
+#endif
                          "# Reload Plugins: its key is ViceHook's own (ViceHook.ini beside ViceHook.dll: [keys] reload_key=Insert, or\n"
                          "# none); reload_plugins_pad is Kerosene's.\n"
                          "# Key Bindings: keybind.N=<[Ctrl+][Alt+][Shift+]key, or none>|<pad combo, or none>|<when: 0 always, 1 on\n"
@@ -969,7 +973,11 @@ int buildMenu() {
                 ui::refresh();
             })
             .info("Pad", "Any hotkey can be a pad combo: on its row, hold one button and press another (Xbox, "
+#ifdef KEROSENE_LINUX
+                  "PlayStation and Switch pads). The menu's is d-pad down + X.",
+#else
                   "PlayStation and Switch pads). The menu's is RB + d-pad left.",
+#endif
                   [] { return ui::padComboName(ui::padCombo(ui::Hotkey::Menu)); })
             .markNew("0.11.0")
             .info("Emulator", "Sets the automatic keys. Keys an emulator uses itself can't be hotkeys: picking one says whose it is.",

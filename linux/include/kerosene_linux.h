@@ -63,6 +63,9 @@
 #define scriptRegister(module, main) ::kero::fiber::add(module, main)
 #define scriptWait(ms) ::kero::fiber::wait(ms)
 
+// what upstream keeps for this build alone: pengvin's keys and names
+#define KEROSENE_LINUX 1
+
 #define _WIN32 1
 #define _WIN64 1
 #define _MSC_VER 1940
