@@ -97,6 +97,21 @@ if(KEROSENE_TESTS)
   target_compile_options(test_seh_try PRIVATE ${KERO_WARNINGS})
   add_test(NAME seh.try COMMAND test_seh_try)
 
+  # the win32 layer, whole, over a ViceHook of the tests' own (tests/support/vicehook.cpp)
+  add_library(unloadable SHARED tests/support/unloadable.cpp)
+  foreach(area text paths system kept handles threads modules)
+    add_executable(test_win32_${area} tests/linux/win32/${area}.test.cpp tests/support/vicehook.cpp $<TARGET_OBJECTS:kerolinux>)
+    target_include_directories(test_win32_${area} PRIVATE linux/include linux/src/win32)
+    target_link_libraries(test_win32_${area} PRIVATE kerotestsupport Threads::Threads dl)
+    target_compile_options(test_win32_${area} PRIVATE ${KERO_WARNINGS})
+  endforeach()
+  add_dependencies(test_win32_threads unloadable)
+  foreach(area text paths system kept handles)
+    add_test(NAME win32.${area} COMMAND test_win32_${area})
+  endforeach()
+  add_test(NAME win32.threads COMMAND test_win32_threads $<TARGET_FILE:unloadable>)
+  add_test(NAME win32.modules COMMAND test_win32_modules ${CMAKE_CURRENT_SOURCE_DIR})
+
   # checks over the upstream sources
   find_package(Python3 REQUIRED COMPONENTS Interpreter)
   add_test(NAME seh.clobbers COMMAND Python3::Interpreter ${CMAKE_CURRENT_SOURCE_DIR}/tests/linux/seh/clobbers.test.py
